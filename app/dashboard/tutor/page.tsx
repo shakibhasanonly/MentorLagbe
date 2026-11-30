@@ -1,5 +1,9 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
+import { authClient } from '@/lib/auth-client';
 import {
   BookOpen,
   Users,
@@ -9,33 +13,14 @@ import {
   ArrowRight,
   CreditCard,
 } from 'lucide-react';
+import { toast } from 'sonner';
 
-const stats = [
-  {
-    title: 'Total Tuitions Posted',
-    value: '—',
-    description: 'Your posted tuition listings',
-    icon: BookOpen,
-  },
-  {
-    title: 'Approved Tuitions',
-    value: '—',
-    description: 'Listings approved by admin',
-    icon: CheckCircle2,
-  },
-  {
-    title: 'Total Applicants',
-    value: '—',
-    description: 'Students who applied',
-    icon: Users,
-  },
-  {
-    title: 'Current Plan',
-    value: 'Free',
-    description: 'Your current subscription',
-    icon: CreditCard,
-  },
-];
+interface TutorStats {
+  totalTuitions: number;
+  approvedTuitions: number;
+  totalApplicants: number;
+  currentPlan: string;
+}
 
 const quickActions = [
   {
@@ -59,6 +44,111 @@ const quickActions = [
 ];
 
 export default function TutorDashboardPage() {
+  const { data: session, isPending } = authClient.useSession();
+
+  const [stats, setStats] = useState<TutorStats>({
+    totalTuitions: 0,
+    approvedTuitions: 0,
+    totalApplicants: 0,
+    currentPlan: 'free',
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isPending || !session?.user) return;
+
+    let cancelled = false;
+
+    const fetchTutorStats = async () => {
+      if (cancelled) return;
+
+      setLoading(true);
+
+      try {
+        const tokenResponse = await authClient.token();
+
+        if (tokenResponse.error || !tokenResponse.data?.token) {
+          throw new Error(
+            'Authentication token could not be retrieved. Please sign in again.',
+          );
+        }
+
+        if (cancelled) return;
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/tutor/dashboard/stats`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${tokenResponse.data.token}`,
+            },
+            cache: 'no-store',
+          },
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || 'Failed to load dashboard statistics',
+          );
+        }
+
+        if (!cancelled) {
+          setStats(result.data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Tutor dashboard statistics error:', error);
+
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : 'Failed to load dashboard statistics',
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchTutorStats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user?.id, isPending]);
+
+  const statItems = [
+    {
+      title: 'Total Tuitions Posted',
+      value: stats.totalTuitions,
+      description: 'Your posted tuition listings',
+      icon: BookOpen,
+    },
+    {
+      title: 'Approved Tuitions',
+      value: stats.approvedTuitions,
+      description: 'Listings approved by admin',
+      icon: CheckCircle2,
+    },
+    {
+      title: 'Total Applicants',
+      value: stats.totalApplicants,
+      description: 'Students who applied',
+      icon: Users,
+    },
+    {
+      title: 'Current Plan',
+      value: stats.currentPlan.toUpperCase(),
+      description: 'Your current subscription',
+      icon: CreditCard,
+    },
+  ];
+
   return (
     <DashboardLayout
       role="tutor"
@@ -68,9 +158,11 @@ export default function TutorDashboardPage() {
       <div className="space-y-8">
         <section className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 p-6 text-white shadow-sm sm:p-8">
           <p className="text-sm font-medium text-indigo-100">Tutor Dashboard</p>
+
           <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
             Welcome to MentorLagbe!
           </h2>
+
           <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100 sm:text-base">
             Manage your tuition posts, track student applications, and grow your
             teaching journey with MentorLagbe.
@@ -90,13 +182,14 @@ export default function TutorDashboardPage() {
             <h2 className="text-xl font-bold text-slate-900">
               Dashboard Statistics
             </h2>
+
             <p className="mt-1 text-sm text-slate-500">
               A summary of your tutoring activity.
             </p>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map(stat => {
+            {statItems.map(stat => {
               const Icon = stat.icon;
 
               return (
@@ -108,14 +201,16 @@ export default function TutorDashboardPage() {
                     <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
                       <Icon size={22} />
                     </div>
+
                     <span className="text-2xl font-bold text-slate-900">
-                      {stat.value}
+                      {loading ? '...' : stat.value}
                     </span>
                   </div>
 
                   <h3 className="mt-5 font-semibold text-slate-800">
                     {stat.title}
                   </h3>
+
                   <p className="mt-1 text-xs text-slate-500">
                     {stat.description}
                   </p>
@@ -128,6 +223,7 @@ export default function TutorDashboardPage() {
         <section>
           <div className="mb-5">
             <h2 className="text-xl font-bold text-slate-900">Quick Actions</h2>
+
             <p className="mt-1 text-sm text-slate-500">
               Quickly access your important dashboard sections.
             </p>
@@ -149,6 +245,7 @@ export default function TutorDashboardPage() {
 
                   <h3 className="mt-5 flex items-center justify-between font-bold text-slate-900">
                     {action.title}
+
                     <ArrowRight
                       size={18}
                       className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-indigo-600"
@@ -169,11 +266,13 @@ export default function TutorDashboardPage() {
             <div className="rounded-xl bg-amber-50 p-3 text-amber-600">
               <Clock3 size={22} />
             </div>
+
             <div>
               <h2 className="font-bold text-slate-900">Stay Updated</h2>
+
               <p className="mt-1 text-sm text-slate-500">
-                Your latest tuition and application activity will appear here
-                when the dashboard API is connected.
+                Your dashboard statistics are connected to your account. Check
+                back regularly for updated activity.
               </p>
             </div>
           </div>
