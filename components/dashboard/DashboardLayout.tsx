@@ -37,6 +37,9 @@ export default function DashboardLayout({
         role={role}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        userName={currentUser?.name}
+        userImage={currentUser?.image}
+        userRole={currentUser?.role || role}
       />
 
       <div className="min-w-0 flex-1">
@@ -44,8 +47,6 @@ export default function DashboardLayout({
           title={title}
           description={description}
           onMenuClick={() => setSidebarOpen(true)}
-          userName={currentUser?.name}
-          userImage={currentUser?.image}
         />
 
         <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
