@@ -1,5 +1,6 @@
 import FeaturedTuitions from '@/components/FeaturedTuitions';
 import Banner from '@/components/Banner';
+import PopularSubjects from '@/components/PopularSubjects';
 import Link from 'next/link';
 
 const features = [
@@ -48,6 +49,9 @@ export default function Home() {
 
       {/* Featured Tuitions */}
       <FeaturedTuitions />
+
+      {/* Popular Subjects */}
+      <PopularSubjects />
 
       {/* Features Section */}
       <section className="mx-auto max-w-7xl px-6 py-20 md:px-10">
