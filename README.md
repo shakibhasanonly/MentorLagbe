@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MentorLagbe – Smart Tuition & Mentorship Platform
 
-## Getting Started
+MentorLagbe is a smart tuition and mentorship platform that connects students
+with qualified tutors. Students can browse tuition listings and apply for
+suitable opportunities, while tutors can create tuition posts and manage
+applications.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- User authentication with Better Auth.
+- Role-based access for Students, Tutors, and Admins.
+- Browse approved and active tuition listings.
+- Search and filter tuitions by title, subject, class level, and mode.
+- View detailed tuition information.
+- Students can apply for tuition opportunities.
+- Tutors can post, update, and manage tuition listings.
+- Tutors can accept or reject student applications.
+- User profile management with image upload.
+- Admin dashboard with platform statistics.
+- Admin can manage users, tuition posts, and transactions.
+- Free and Pro subscription plans.
+- Responsive design for mobile, tablet, and desktop.
+- Loading skeleton, custom 404 page, and error page.
+- Toast notifications for user feedback.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Technologies Used
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Frontend
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Better Auth
+- Sonner
+- Lucide React
 
-## Learn More
+### Backend
 
-To learn more about Next.js, take a look at the following resources:
+- Node.js
+- Express.js
+- TypeScript
+- MongoDB
+- Better Auth JWT
+- JOSE
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Other Services
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- ImgBB for image hosting
+- Stripe for payment processing
 
-## Deploy on Vercel
+## Installation and Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Clone the client repository:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   git clone https://github.com/shakibhasanonly/MentorLagbe.git
+   ```
+
+2. Go to the client directory:
+
+   ```bash
+   cd MentorLagbe/client
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Create a `.env.local` file and configure the required environment variables.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+6. Open http://localhost:3000 in your browser.
+
+## Environment Variables
+
+Configure the required environment variables in `.env.local`:
+
+- `API_URL`
+- `NEXT_PUBLIC_API_URL`
+- `BETTER_AUTH_SECRET`
+- `BETTER_AUTH_URL`
+- `NEXT_PUBLIC_BETTER_AUTH_URL`
+- `MONGODB_URI`
+- `NEXT_PUBLIC_IMGBB_API_KEY`
+
+Never commit secret keys or credentials to GitHub.
+
+## Project Links
+
+- **Live Site:** To be added after deployment.
+- **Client Repository:** https://github.com/shakibhasanonly/MentorLagbe
+- **Server Repository:** https://github.com/shakibhasanonly/MentorLagbe-server
+
+## Admin Credentials
+
+To be added before final submission.
+
+## License
+
+This project was developed for Programming Hero Assignment 9.
