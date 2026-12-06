@@ -1,6 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  XCircle,
+  CircleHelp,
+  MapPin,
+  Monitor,
+} from 'lucide-react';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { authClient } from '@/lib/auth-client';
 import { toast } from 'sonner';
@@ -26,6 +33,8 @@ interface Tuition {
   createdAt?: string;
 }
 
+type FilterType = 'all' | 'pending' | 'approved' | 'rejected';
+
 export default function ManageTuitionsPage() {
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user?.id;
@@ -33,9 +42,7 @@ export default function ManageTuitionsPage() {
   const [tuitions, setTuitions] = useState<Tuition[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<
-    'all' | 'pending' | 'approved' | 'rejected'
-  >('all');
+  const [filter, setFilter] = useState<FilterType>('pending');
   const [error, setError] = useState('');
 
   const fetchTuitions = useCallback(async () => {
@@ -94,11 +101,10 @@ export default function ManageTuitionsPage() {
   const updateStatus = async (
     tuitionId: string,
     status: 'approved' | 'rejected',
+    actionLabel: string,
   ) => {
-    const action = status === 'approved' ? 'approve' : 'reject';
-
     const confirmed = window.confirm(
-      `Are you sure you want to ${action} this tuition?`,
+      `Are you sure you want to ${actionLabel.toLowerCase()} this tuition?`,
     );
 
     if (!confirmed) return;
@@ -130,10 +136,16 @@ export default function ManageTuitionsPage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || `Failed to ${action} tuition.`);
+        throw new Error(
+          result.message || `Failed to ${actionLabel.toLowerCase()} tuition.`,
+        );
       }
 
-      toast.success(`Tuition ${status} successfully!`);
+      if (status === 'approved') {
+        toast.success('Tuition approved successfully!');
+      } else {
+        toast.success('Tuition rejected successfully!');
+      }
 
       await fetchTuitions();
     } catch (err) {
@@ -146,11 +158,6 @@ export default function ManageTuitionsPage() {
     }
   };
 
-  const filteredTuitions =
-    filter === 'all'
-      ? tuitions
-      : tuitions.filter(tuition => tuition.approvalStatus === filter);
-
   const counts = {
     all: tuitions.length,
     pending: tuitions.filter(tuition => tuition.approvalStatus === 'pending')
@@ -161,6 +168,18 @@ export default function ManageTuitionsPage() {
       .length,
   };
 
+  const filteredTuitions =
+    filter === 'all'
+      ? tuitions
+      : tuitions.filter(tuition => tuition.approvalStatus === filter);
+
+  const filters: { label: string; value: FilterType }[] = [
+    { label: 'Pending', value: 'pending' },
+    { label: 'Approved', value: 'approved' },
+    { label: 'Rejected', value: 'rejected' },
+    { label: 'All Tuitions', value: 'all' },
+  ];
+
   return (
     <DashboardLayout
       role="admin"
@@ -168,7 +187,7 @@ export default function ManageTuitionsPage() {
       description="Review, approve, and manage tuition posts."
     >
       <div className="space-y-6">
-        {/* Statistics */}
+        {/* Tuition Statistics */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
             { label: 'Total Tuitions', value: counts.all },
@@ -188,14 +207,14 @@ export default function ManageTuitionsPage() {
           ))}
         </div>
 
-        {/* Heading and Refresh */}
+        {/* Page Heading */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-gray-900">
-              All Tuition Posts
+              Tuition Moderation
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Review tuition posts submitted by tutors.
+              Review, approve, or reject tuition listings submitted by tutors.
             </p>
           </div>
 
@@ -208,32 +227,32 @@ export default function ManageTuitionsPage() {
           </button>
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap gap-2">
-          {(['all', 'pending', 'approved', 'rejected'] as const).map(status => (
+        {/* Status Filters */}
+        <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-4">
+          {filters.map(item => (
             <button
-              key={status}
-              onClick={() => setFilter(status)}
-              className={`rounded-full px-4 py-2 text-sm font-medium capitalize transition ${
-                filter === status
+              key={item.value}
+              onClick={() => setFilter(item.value)}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                filter === item.value
                   ? 'bg-blue-600 text-white'
                   : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
               }`}
             >
-              {status} ({counts[status]})
+              {item.label} ({counts[item.value]})
             </button>
           ))}
         </div>
 
-        {/* Error */}
+        {/* Error Message */}
         {error && (
           <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        {/* Loading */}
-        {isPending || loading ? (
+        {/* Loading and Content */}
+        {isPending ? (
           <div className="rounded-xl bg-white p-10 text-center text-gray-500">
             Loading tuition posts...
           </div>
@@ -241,145 +260,230 @@ export default function ManageTuitionsPage() {
           <div className="rounded-xl bg-white p-10 text-center text-gray-500">
             Please sign in to access tuition management.
           </div>
+        ) : loading ? (
+          <div className="rounded-xl bg-white p-10 text-center text-gray-500">
+            Loading tuition posts...
+          </div>
         ) : filteredTuitions.length === 0 ? (
           <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
             <h3 className="font-semibold text-gray-700">
               No tuition posts found.
             </h3>
             <p className="mt-2 text-sm text-gray-500">
-              Tuition posts will appear here when tutors submit them.
+              No {filter === 'all' ? '' : filter} tuition posts available.
             </p>
           </div>
         ) : (
-          /* Tuition List */
-          <div className="space-y-5">
-            {filteredTuitions.map(tuition => (
-              <div
-                key={tuition._id}
-                className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
-              >
-                <div className="flex flex-col gap-5 p-5 md:flex-row">
-                  {tuition.bannerImage && (
-                    <img
-                      src={tuition.bannerImage}
-                      alt={tuition.title}
-                      className="h-44 w-full rounded-lg object-cover md:w-56"
-                    />
-                  )}
+          /* Tuition Table */
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1150px] text-left text-sm">
+                <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+                  <tr>
+                    <th className="px-5 py-4">Title</th>
+                    <th className="px-5 py-4">Subject</th>
+                    <th className="px-5 py-4">Tutor</th>
+                    <th className="px-5 py-4">Monthly Fee</th>
+                    <th className="px-5 py-4">Approval Status</th>
+                    <th className="px-5 py-4">Active</th>
+                    <th className="px-5 py-4">Created Date</th>
+                    <th className="px-5 py-4">Actions</th>
+                  </tr>
+                </thead>
 
-                  <div className="min-w-0 flex-1">
-                    {/* Title and Status */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-lg font-bold text-gray-900">
-                        {tuition.title}
-                      </h3>
+                <tbody className="divide-y divide-gray-100">
+                  {filteredTuitions.map(tuition => {
+                    const isActive = tuition.isActive ?? tuition.active;
+                    const mode = tuition.mode?.toLowerCase();
 
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                          tuition.approvalStatus === 'approved'
-                            ? 'bg-green-100 text-green-700'
-                            : tuition.approvalStatus === 'rejected'
-                              ? 'bg-red-100 text-red-700'
-                              : 'bg-yellow-100 text-yellow-700'
-                        }`}
+                    return (
+                      <tr
+                        key={tuition._id}
+                        className="transition hover:bg-gray-50"
                       >
-                        {tuition.approvalStatus}
-                      </span>
+                        {/* Title, Location and Mode */}
+                        <td className="max-w-[260px] px-5 py-4">
+                          <p className="truncate font-semibold text-gray-900">
+                            {tuition.title}
+                          </p>
 
-                      {(tuition.active === false ||
-                        tuition.isActive === false) && (
-                        <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
-                          Inactive
-                        </span>
-                      )}
-                    </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-400">
+                            {mode === 'online' ? (
+                              <span className="inline-flex items-center gap-1">
+                                <Monitor size={13} />
+                                Online
+                              </span>
+                            ) : mode === 'offline' ? (
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin size={13} />
+                                {tuition.location || 'Location not specified'}
+                              </span>
+                            ) : mode === 'both' ? (
+                              <>
+                                <span className="inline-flex items-center gap-1">
+                                  <Monitor size={13} />
+                                  Online
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                  <MapPin size={13} />
+                                  {tuition.location || 'Location not specified'}
+                                </span>
+                              </>
+                            ) : (
+                              <span>Mode not specified</span>
+                            )}
+                          </div>
+                        </td>
 
-                    {/* Description */}
-                    <p className="mt-2 text-sm text-gray-600">
-                      {tuition.description || 'No description provided.'}
-                    </p>
+                        {/* Subject */}
+                        <td className="px-5 py-4">
+                          <span className="inline-block rounded-md bg-teal-50 px-2 py-1 text-xs font-medium text-teal-700">
+                            {tuition.subject || 'N/A'}
+                          </span>
+                        </td>
 
-                    {/* Tuition Information */}
-                    <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-                      <p>
-                        <span className="text-gray-500">Subject:</span>{' '}
-                        <strong>{tuition.subject || 'N/A'}</strong>
-                      </p>
+                        {/* Tutor */}
+                        <td className="px-5 py-4">
+                          <p className="font-medium text-gray-900">
+                            {tuition.tutorName || 'Tutor'}
+                          </p>
+                          <p className="mt-1 text-xs text-gray-400">
+                            {tuition.tutorEmail || 'Email unavailable'}
+                          </p>
+                        </td>
 
-                      <p>
-                        <span className="text-gray-500">Class:</span>{' '}
-                        <strong>{tuition.classLevel || 'N/A'}</strong>
-                      </p>
+                        {/* Monthly Fee */}
+                        <td className="whitespace-nowrap px-5 py-4 font-semibold text-gray-900">
+                          ৳{(tuition.monthlyFee ?? 0).toLocaleString()}
+                        </td>
 
-                      <p>
-                        <span className="text-gray-500">Mode:</span>{' '}
-                        <strong>{tuition.mode || 'N/A'}</strong>
-                      </p>
+                        {/* Approval Status */}
+                        <td className="px-5 py-4">
+                          <span
+                            className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
+                              tuition.approvalStatus === 'approved'
+                                ? 'bg-green-50 text-green-700'
+                                : tuition.approvalStatus === 'rejected'
+                                  ? 'bg-red-50 text-red-700'
+                                  : 'bg-yellow-50 text-yellow-700'
+                            }`}
+                          >
+                            ● {tuition.approvalStatus}
+                          </span>
+                        </td>
 
-                      <p>
-                        <span className="text-gray-500">Location:</span>{' '}
-                        <strong>{tuition.location || 'N/A'}</strong>
-                      </p>
+                        {/* Active Status with Icon */}
+                        <td className="whitespace-nowrap px-5 py-4">
+                          {isActive === true ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
+                              <CheckCircle2 size={14} />
+                              Active
+                            </span>
+                          ) : isActive === false ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+                              <XCircle size={14} />
+                              Closed
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-yellow-50 px-3 py-1 text-xs font-semibold text-yellow-700">
+                              <CircleHelp size={14} />
+                              N/A
+                            </span>
+                          )}
+                        </td>
 
-                      <p>
-                        <span className="text-gray-500">Monthly Fee:</span>{' '}
-                        <strong>৳{tuition.monthlyFee ?? 0}</strong>
-                      </p>
+                        {/* Created Date */}
+                        <td className="whitespace-nowrap px-5 py-4 text-xs text-gray-500">
+                          {tuition.createdAt
+                            ? new Date(tuition.createdAt).toLocaleDateString(
+                                'en-US',
+                                {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                },
+                              )
+                            : 'N/A'}
+                        </td>
 
-                      <p>
-                        <span className="text-gray-500">Days/Week:</span>{' '}
-                        <strong>{tuition.daysPerWeek ?? 'N/A'}</strong>
-                      </p>
-                    </div>
+                        {/* Admin Actions */}
+                        <td className="px-5 py-4">
+                          <div className="flex flex-wrap gap-2">
+                            {tuition.approvalStatus === 'pending' && (
+                              <>
+                                <button
+                                  onClick={() =>
+                                    updateStatus(
+                                      tuition._id,
+                                      'approved',
+                                      'Approve',
+                                    )
+                                  }
+                                  disabled={updatingId === tuition._id}
+                                  className="font-semibold text-green-700 hover:text-green-900 disabled:opacity-50"
+                                >
+                                  Approve
+                                </button>
 
-                    {/* Tutor Information */}
-                    <div className="mt-4 border-t border-gray-100 pt-3 text-sm">
-                      <p className="text-gray-500">Posted by</p>
+                                <button
+                                  onClick={() =>
+                                    updateStatus(
+                                      tuition._id,
+                                      'rejected',
+                                      'Reject',
+                                    )
+                                  }
+                                  disabled={updatingId === tuition._id}
+                                  className="font-semibold text-red-600 hover:text-red-800 disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            )}
 
-                      <p className="font-medium text-gray-800">
-                        {tuition.tutorName || 'Tutor'}
-                      </p>
+                            {tuition.approvalStatus === 'approved' && (
+                              <button
+                                onClick={() =>
+                                  updateStatus(
+                                    tuition._id,
+                                    'rejected',
+                                    'Revoke',
+                                  )
+                                }
+                                disabled={updatingId === tuition._id}
+                                className="font-semibold text-red-600 hover:text-red-800 disabled:opacity-50"
+                              >
+                                {updatingId === tuition._id
+                                  ? 'Updating...'
+                                  : 'Revoke'}
+                              </button>
+                            )}
 
-                      {tuition.tutorEmail && (
-                        <p className="text-gray-500">{tuition.tutorEmail}</p>
-                      )}
-
-                      {tuition.createdAt && (
-                        <p className="mt-1 text-xs text-gray-400">
-                          Posted:{' '}
-                          {new Date(tuition.createdAt).toLocaleDateString()}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Admin Actions */}
-                    {tuition.approvalStatus === 'pending' && (
-                      <div className="mt-5 flex flex-wrap gap-3">
-                        <button
-                          onClick={() => updateStatus(tuition._id, 'approved')}
-                          disabled={updatingId === tuition._id}
-                          className="rounded-lg bg-green-600 px-5 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {updatingId === tuition._id
-                            ? 'Updating...'
-                            : 'Approve'}
-                        </button>
-
-                        <button
-                          onClick={() => updateStatus(tuition._id, 'rejected')}
-                          disabled={updatingId === tuition._id}
-                          className="rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {updatingId === tuition._id
-                            ? 'Updating...'
-                            : 'Reject'}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+                            {tuition.approvalStatus === 'rejected' && (
+                              <button
+                                onClick={() =>
+                                  updateStatus(
+                                    tuition._id,
+                                    'approved',
+                                    'Reinstate',
+                                  )
+                                }
+                                disabled={updatingId === tuition._id}
+                                className="font-semibold text-green-700 hover:text-green-900 disabled:opacity-50"
+                              >
+                                {updatingId === tuition._id
+                                  ? 'Updating...'
+                                  : 'Reinstate'}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

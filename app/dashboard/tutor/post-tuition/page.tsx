@@ -25,6 +25,8 @@ export default function PostTuitionPage() {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const requiresLocation = mode === 'Offline' || mode === 'Both';
+
   // Select image and upload to ImgBB
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -115,6 +117,11 @@ export default function PostTuitionPage() {
       return;
     }
 
+    if (requiresLocation && !location.trim()) {
+      toast.error('Please enter a location for Offline or Both tuition.');
+      return;
+    }
+
     const fee = Number(monthlyFee);
     const days = Number(daysPerWeek);
 
@@ -144,7 +151,7 @@ export default function PostTuitionPage() {
         subject,
         classLevel,
         mode,
-        location: location.trim(),
+        location: requiresLocation ? location.trim() : '',
         monthlyFee: fee,
         daysPerWeek: days,
         description: description.trim(),
@@ -202,6 +209,7 @@ export default function PostTuitionPage() {
           onSubmit={handleSubmit}
           className="space-y-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8"
         >
+          {/* Tuition Title */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-gray-700">
               Tuition Title *
@@ -217,6 +225,7 @@ export default function PostTuitionPage() {
             />
           </div>
 
+          {/* Subject and Class Level */}
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
@@ -262,6 +271,7 @@ export default function PostTuitionPage() {
             </div>
           </div>
 
+          {/* Tuition Mode */}
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
@@ -270,7 +280,14 @@ export default function PostTuitionPage() {
 
               <select
                 value={mode}
-                onChange={e => setMode(e.target.value)}
+                onChange={e => {
+                  const selectedMode = e.target.value;
+                  setMode(selectedMode);
+
+                  if (selectedMode === 'Online') {
+                    setLocation('');
+                  }
+                }}
                 required
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-blue-500"
               >
@@ -281,21 +298,32 @@ export default function PostTuitionPage() {
               </select>
             </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
-                Location
-              </label>
+            {/* Location: Only Offline and Both */}
+            {requiresLocation && (
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                  Location *
+                </label>
 
-              <input
-                type="text"
-                value={location}
-                onChange={e => setLocation(e.target.value)}
-                placeholder="e.g. Khulna"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
-              />
-            </div>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={e => setLocation(e.target.value)}
+                  placeholder="e.g. Khulna"
+                  required
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
+                />
+              </div>
+            )}
           </div>
 
+          {mode === 'Online' && (
+            <p className="text-xs text-green-600">
+              Online tuition selected. Location is not required.
+            </p>
+          )}
+
+          {/* Monthly Fee and Days */}
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-semibold text-gray-700">
@@ -335,6 +363,7 @@ export default function PostTuitionPage() {
             </div>
           </div>
 
+          {/* Description */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-gray-700">
               Description *
@@ -350,6 +379,7 @@ export default function PostTuitionPage() {
             />
           </div>
 
+          {/* Banner Image */}
           <div>
             <label className="mb-2 block text-sm font-semibold text-gray-700">
               Banner Image *
@@ -389,11 +419,13 @@ export default function PostTuitionPage() {
             )}
           </div>
 
+          {/* Approval Notice */}
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
             Your tuition will remain pending until an admin reviews and approves
             it.
           </div>
 
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={submitting || uploading}

@@ -148,7 +148,7 @@ export default function MyTuitionsPage() {
       subject: tuition.subject,
       classLevel: tuition.classLevel,
       mode: tuition.mode,
-      location: tuition.location,
+      location: tuition.location || '',
       monthlyFee: String(tuition.monthlyFee),
       daysPerWeek: String(tuition.daysPerWeek),
       bannerImage: tuition.bannerImage,
@@ -165,6 +165,13 @@ export default function MyTuitionsPage() {
     event.preventDefault();
 
     if (!editingTuition) return;
+
+    const requiresLocation = form.mode === 'Offline';
+
+    if (requiresLocation && !form.location.trim()) {
+      toast.error('Please enter a location for Offline tuition.');
+      return;
+    }
 
     setSaving(true);
 
@@ -185,6 +192,7 @@ export default function MyTuitionsPage() {
           },
           body: JSON.stringify({
             ...form,
+            location: form.mode === 'Online' ? '' : form.location.trim(),
             monthlyFee: Number(form.monthlyFee),
             daysPerWeek: Number(form.daysPerWeek),
           }),
@@ -393,8 +401,14 @@ export default function MyTuitionsPage() {
 
                     <div className="mt-4 space-y-2 text-sm text-slate-500">
                       <p className="flex items-center gap-2">
-                        <MapPin size={16} />
-                        {tuition.location} · {tuition.mode}
+                        {tuition.mode === 'Offline' ? (
+                          <MapPin size={16} />
+                        ) : (
+                          <BookOpen size={16} />
+                        )}
+                        {tuition.mode === 'Online'
+                          ? 'Online'
+                          : `${tuition.location || 'Location not specified'} · Offline`}
                       </p>
 
                       <p className="flex items-center gap-2">
@@ -514,12 +528,18 @@ export default function MyTuitionsPage() {
                   </label>
                   <select
                     value={form.mode}
-                    onChange={e =>
+                    onChange={e => {
+                      const selectedMode = e.target.value as
+                        | 'Online'
+                        | 'Offline';
+
                       setForm({
                         ...form,
-                        mode: e.target.value as 'Online' | 'Offline',
-                      })
-                    }
+                        mode: selectedMode,
+                        location:
+                          selectedMode === 'Online' ? '' : form.location,
+                      });
+                    }}
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
                   >
                     <option value="Online">Online</option>
@@ -527,19 +547,28 @@ export default function MyTuitionsPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">
-                    Location
-                  </label>
-                  <input
-                    required
-                    value={form.location}
-                    onChange={e =>
-                      setForm({ ...form, location: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
-                  />
-                </div>
+                {form.mode === 'Offline' && (
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-slate-700">
+                      Location
+                    </label>
+                    <input
+                      required
+                      value={form.location}
+                      onChange={e =>
+                        setForm({ ...form, location: e.target.value })
+                      }
+                      placeholder="Enter your tuition location"
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                )}
+
+                {form.mode === 'Online' && (
+                  <div className="flex items-center rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-700">
+                    Online tuition selected. Location is not required.
+                  </div>
+                )}
 
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700">
