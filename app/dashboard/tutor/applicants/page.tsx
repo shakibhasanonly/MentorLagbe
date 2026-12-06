@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 
 type Application = {
@@ -25,8 +26,6 @@ export default function TutorApplicantsPage() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
-  const [messageSuccess, setMessageSuccess] = useState(false);
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -64,12 +63,11 @@ export default function TutorApplicantsPage() {
         }
       } catch (error) {
         if (isMounted) {
-          setMessage(
+          toast.error(
             error instanceof Error
               ? error.message
               : 'Failed to load applicants',
           );
-          setMessageSuccess(false);
         }
       } finally {
         if (isMounted) {
@@ -91,7 +89,6 @@ export default function TutorApplicantsPage() {
   ) => {
     try {
       setUpdatingId(applicationId);
-      setMessage('');
 
       const tokenResult = await authClient.token();
       const token = tokenResult.data?.token;
@@ -126,13 +123,16 @@ export default function TutorApplicantsPage() {
         ),
       );
 
-      setMessage(result.message || 'Application status updated successfully');
-      setMessageSuccess(true);
+      toast.success(
+        result.message ||
+          (status === 'accepted'
+            ? 'Application accepted successfully!'
+            : 'Application rejected successfully!'),
+      );
     } catch (error) {
-      setMessage(
+      toast.error(
         error instanceof Error ? error.message : 'Something went wrong',
       );
-      setMessageSuccess(false);
     } finally {
       setUpdatingId(null);
     }
@@ -200,23 +200,19 @@ export default function TutorApplicantsPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Page Header */}
       <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#173B57] to-[#285879] px-6 py-9 text-white shadow-md sm:px-9 sm:py-11 lg:px-12">
         <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-amber-300 sm:text-sm">
           Tutor Dashboard
         </p>
-
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
           Manage Applicants
         </h1>
-
         <p className="mt-4 max-w-2xl text-sm leading-7 text-blue-100 sm:text-base">
           View students who applied to your tuition posts, review their
           information, and manage their applications from one place.
         </p>
       </section>
 
-      {/* Statistics */}
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-[#E2EAF1] bg-white p-6 shadow-sm sm:p-7">
           <p className="text-sm font-medium text-gray-500">Total Applicants</p>
@@ -253,20 +249,6 @@ export default function TutorApplicantsPage() {
         </div>
       </section>
 
-      {/* Success / Error Message */}
-      {message && (
-        <div
-          className={`rounded-xl border px-5 py-4 text-sm leading-6 ${
-            messageSuccess
-              ? 'border-green-200 bg-green-50 text-green-700'
-              : 'border-red-200 bg-red-50 text-red-700'
-          }`}
-        >
-          {message}
-        </div>
-      )}
-
-      {/* Applicants Section */}
       <section className="space-y-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -277,7 +259,6 @@ export default function TutorApplicantsPage() {
               Review applicant details and update their application status.
             </p>
           </div>
-
           <span className="text-sm font-medium text-gray-500">
             {applications.length} application(s)
           </span>
@@ -288,16 +269,13 @@ export default function TutorApplicantsPage() {
             <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EDF3F8] text-4xl">
               👨‍🎓
             </div>
-
             <h3 className="mt-7 text-xl font-bold text-[#173B57]">
               No Applicants Yet
             </h3>
-
             <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-600">
               When students apply to your approved tuition posts, their
               applications will appear here.
             </p>
-
             <Link
               href="/dashboard/tutor/my-tuitions"
               className="mt-7 inline-flex rounded-xl bg-[#173B57] px-7 py-3 font-semibold text-white transition hover:bg-[#285879]"
@@ -312,17 +290,14 @@ export default function TutorApplicantsPage() {
                 key={application._id}
                 className="overflow-hidden rounded-2xl border border-[#E2EAF1] bg-white shadow-sm transition duration-200 hover:shadow-md"
               >
-                {/* Tuition Header */}
                 <div className="flex flex-col gap-5 border-b border-gray-100 bg-[#FAFCFE] px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
                   <div className="min-w-0 space-y-3">
                     <span className="inline-block rounded-md bg-[#FFF4E8] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#C47B32]">
                       {application.subject}
                     </span>
-
                     <h3 className="break-words text-xl font-bold leading-snug text-[#173B57] sm:text-2xl">
                       {application.tuitionTitle}
                     </h3>
-
                     <p className="text-sm text-gray-600">
                       Monthly Fee:{' '}
                       <span className="font-bold text-[#173B57]">
@@ -330,7 +305,6 @@ export default function TutorApplicantsPage() {
                       </span>
                     </p>
                   </div>
-
                   <span
                     className={`inline-flex w-fit shrink-0 rounded-full px-5 py-2.5 text-xs font-bold capitalize ${
                       application.status === 'accepted'
@@ -344,66 +318,49 @@ export default function TutorApplicantsPage() {
                   </span>
                 </div>
 
-                {/* Card Content */}
                 <div className="space-y-7 px-6 py-7 sm:px-8 sm:py-9">
-                  {/* Student Details */}
                   <div>
                     <h4 className="mb-5 text-base font-bold text-[#173B57]">
                       Student Information
                     </h4>
-
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5">
-                      <div className="rounded-xl border border-[#E8EEF3] bg-[#F8FAFC] p-5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                          Student Name
-                        </p>
-                        <p className="mt-3 break-words text-base font-semibold leading-6 text-[#173B57]">
-                          {application.studentName}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl border border-[#E8EEF3] bg-[#F8FAFC] p-5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                          Email Address
-                        </p>
-                        <p className="mt-3 break-all text-sm font-medium leading-6 text-gray-700">
-                          {application.studentEmail}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl border border-[#E8EEF3] bg-[#F8FAFC] p-5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                          Phone Number
-                        </p>
-                        <p className="mt-3 break-words text-base font-medium leading-6 text-gray-700">
-                          {application.studentPhone || 'Not provided'}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl border border-[#E8EEF3] bg-[#F8FAFC] p-5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                          Preferred Schedule
-                        </p>
-                        <p className="mt-3 break-words text-base font-medium leading-6 text-gray-700">
-                          {application.preferredSchedule || 'Not specified'}
-                        </p>
-                      </div>
+                      {[
+                        ['Student Name', application.studentName],
+                        ['Email Address', application.studentEmail],
+                        [
+                          'Phone Number',
+                          application.studentPhone || 'Not provided',
+                        ],
+                        [
+                          'Preferred Schedule',
+                          application.preferredSchedule || 'Not specified',
+                        ],
+                      ].map(([label, value]) => (
+                        <div
+                          key={label}
+                          className="rounded-xl border border-[#E8EEF3] bg-[#F8FAFC] p-5"
+                        >
+                          <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                            {label}
+                          </p>
+                          <p className="mt-3 break-words text-base font-semibold leading-6 text-[#173B57]">
+                            {value}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
-                  {/* Student Note */}
                   <div className="rounded-xl border border-[#E2EAF1] bg-white p-5 sm:p-6">
                     <h4 className="text-sm font-bold uppercase tracking-wider text-gray-500">
                       Student Learning Note
                     </h4>
-
                     <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-700">
                       {application.studentNote ||
                         'No additional note provided.'}
                     </p>
                   </div>
 
-                  {/* Application Footer */}
                   <div className="flex flex-col gap-5 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
@@ -430,7 +387,6 @@ export default function TutorApplicantsPage() {
                             ? 'Updating...'
                             : 'Accept Application'}
                         </button>
-
                         <button
                           type="button"
                           disabled={updatingId === application._id}

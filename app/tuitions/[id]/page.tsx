@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 
 type Tuition = {
@@ -34,8 +35,6 @@ function TuitionDetailsContent() {
   const [studentNote, setStudentNote] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
-  const [applicationMessage, setApplicationMessage] = useState('');
-  const [applicationSuccess, setApplicationSuccess] = useState(false);
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -76,8 +75,6 @@ function TuitionDetailsContent() {
     event.preventDefault();
 
     setSubmitting(true);
-    setApplicationMessage('');
-    setApplicationSuccess(false);
 
     try {
       const tokenResult = await authClient.token();
@@ -107,14 +104,13 @@ function TuitionDetailsContent() {
         throw new Error(result.message || 'Application failed');
       }
 
-      setApplicationSuccess(true);
-      setApplicationMessage(result.message);
+      toast.success(result.message || 'Application submitted successfully!');
+
       setStudentPhone('');
       setPreferredSchedule('');
       setStudentNote('');
     } catch (error) {
-      setApplicationSuccess(false);
-      setApplicationMessage(
+      toast.error(
         error instanceof Error ? error.message : 'Something went wrong',
       );
     } finally {
@@ -339,18 +335,6 @@ function TuitionDetailsContent() {
                   className="w-full resize-y rounded-lg border border-[#DCE5ED] px-4 py-3 outline-none focus:border-[#D18A45]"
                 />
               </div>
-
-              {applicationMessage && (
-                <div
-                  className={`rounded-lg p-4 text-sm ${
-                    applicationSuccess
-                      ? 'bg-green-50 text-green-700'
-                      : 'bg-red-50 text-red-700'
-                  }`}
-                >
-                  {applicationMessage}
-                </div>
-              )}
 
               <button
                 type="submit"

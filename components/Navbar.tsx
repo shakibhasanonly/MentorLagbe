@@ -4,18 +4,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ChevronDown,
-  LayoutDashboard,
-  UserRound,
-  LogOut,
-  X,
-  CheckCircle,
-  AlertCircle,
-} from 'lucide-react';
+import { ChevronDown, LayoutDashboard, UserRound, LogOut } from 'lucide-react';
+import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
-
-type ToastType = 'success' | 'error';
 
 export default function Navbar() {
   const router = useRouter();
@@ -23,8 +14,6 @@ export default function Navbar() {
   const { data: session, isPending } = authClient.useSession();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [toast, setToast] = useState('');
-  const [toastType, setToastType] = useState<ToastType>('success');
   const [signingOut, setSigningOut] = useState(false);
 
   const currentUser = session?.user as
@@ -36,15 +25,6 @@ export default function Navbar() {
       }
     | undefined;
 
-  const showToast = (message: string, type: ToastType) => {
-    setToast(message);
-    setToastType(type);
-
-    setTimeout(() => {
-      setToast('');
-    }, 3000);
-  };
-
   const handleSignOut = async () => {
     if (signingOut) return;
 
@@ -54,16 +34,16 @@ export default function Navbar() {
       const result = await authClient.signOut();
 
       if (result.error) {
-        showToast(
+        toast.error(
           result.error.message || 'Sign out failed. Please try again.',
-          'error',
         );
         setSigningOut(false);
         return;
       }
 
       setDropdownOpen(false);
-      showToast('Signed out successfully. See you again!', 'success');
+
+      toast.success('Signed out successfully. See you again!');
 
       router.refresh();
 
@@ -74,47 +54,13 @@ export default function Navbar() {
     } catch (error) {
       console.error('Sign out failed:', error);
 
-      showToast('Something went wrong. Please try again.', 'error');
+      toast.error('Something went wrong. Please try again.');
       setSigningOut(false);
     }
   };
 
   return (
     <>
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed left-1/2 top-5 z-[100] w-[calc(100%-32px)] max-w-md -translate-x-1/2">
-          <div
-            className={`flex items-center gap-3 rounded-xl border bg-white px-4 py-3 shadow-lg ${
-              toastType === 'success' ? 'border-green-200' : 'border-red-200'
-            }`}
-          >
-            {toastType === 'success' ? (
-              <CheckCircle className="shrink-0 text-green-600" size={21} />
-            ) : (
-              <AlertCircle className="shrink-0 text-red-600" size={21} />
-            )}
-
-            <p
-              className={`flex-1 text-sm font-medium ${
-                toastType === 'success' ? 'text-green-700' : 'text-red-700'
-              }`}
-            >
-              {toast}
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setToast('')}
-              aria-label="Close notification"
-              className="text-gray-400 transition hover:text-gray-700"
-            >
-              <X size={18} />
-            </button>
-          </div>
-        </div>
-      )}
-
       <header className="sticky top-0 z-50 border-b border-[#E2EAF1] bg-white">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           {/* Logo */}

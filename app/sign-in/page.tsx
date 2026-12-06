@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
+import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 
 export default function SignInPage() {
@@ -14,27 +15,16 @@ export default function SignInPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error'>('error');
-
-  useEffect(() => {
-    if (!toast) return;
-
-    const timer = setTimeout(() => setToast(''), 3500);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!email.trim() || !password) {
-      setToastType('error');
-      setToast('Please enter your email and password.');
+      toast.error('Please enter your email and password.');
       return;
     }
 
     setLoading(true);
-    setToast('');
 
     try {
       const { error } = await authClient.signIn.email({
@@ -44,21 +34,18 @@ export default function SignInPage() {
       });
 
       if (error) {
-        setToastType('error');
-        setToast(error.message || 'Invalid email or password.');
+        toast.error(error.message || 'Invalid email or password.');
         return;
       }
 
-      setToastType('success');
-      setToast('Login successful! Welcome to MentorLagbe.');
+      toast.success('Login successful! Welcome to MentorLagbe.');
 
       setTimeout(() => {
         router.push('/');
         router.refresh();
       }, 1000);
     } catch {
-      setToastType('error');
-      setToast('Something went wrong. Please try again.');
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -66,17 +53,6 @@ export default function SignInPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F0F5FA] px-4 py-12">
-      {toast && (
-        <div
-          role="status"
-          className={`fixed left-1/2 top-5 z-50 -translate-x-1/2 rounded-xl px-5 py-3 text-center text-sm font-medium text-white shadow-lg ${
-            toastType === 'success' ? 'bg-green-600' : 'bg-red-600'
-          }`}
-        >
-          {toast}
-        </div>
-      )}
-
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E2EAF1] bg-white shadow-xl">
         <div className="px-7 pb-9 pt-9 sm:px-10">
           {/* Logo and Heading */}

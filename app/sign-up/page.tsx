@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
+import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
 
 export default function SignUpPage() {
@@ -16,30 +17,21 @@ export default function SignUpPage() {
   const [role, setRole] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState('');
-
-  useEffect(() => {
-    if (!toast) return;
-
-    const timer = setTimeout(() => setToast(''), 3500);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!name.trim() || !email.trim() || !password || !role) {
-      setToast('Please fill in all fields.');
+      toast.error('Please fill in all fields.');
       return;
     }
 
     if (password.length < 8) {
-      setToast('Password must be at least 8 characters.');
+      toast.error('Password must be at least 8 characters.');
       return;
     }
 
     setLoading(true);
-    setToast('');
 
     try {
       const { error } = await authClient.signUp.email({
@@ -51,18 +43,18 @@ export default function SignUpPage() {
       });
 
       if (error) {
-        setToast(error.message || 'Registration failed. Please try again.');
+        toast.error(error.message || 'Registration failed. Please try again.');
         return;
       }
 
-      setToast('Account created successfully!');
+      toast.success('Account created successfully!');
 
       setTimeout(() => {
         router.push('/');
         router.refresh();
       }, 1000);
     } catch {
-      setToast('Something went wrong. Please try again.');
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -70,15 +62,6 @@ export default function SignUpPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F0F5FA] px-4 py-10">
-      {toast && (
-        <div
-          role="status"
-          className="fixed left-1/2 top-5 z-50 -translate-x-1/2 rounded-lg bg-[#173B57] px-5 py-3 text-center text-sm font-medium text-white shadow-lg"
-        >
-          {toast}
-        </div>
-      )}
-
       <div className="w-full max-w-md rounded-2xl border border-[#E2EAF1] bg-white p-7 shadow-xl sm:p-10">
         {/* Logo and Heading */}
         <div className="mb-7 flex flex-col items-center">
