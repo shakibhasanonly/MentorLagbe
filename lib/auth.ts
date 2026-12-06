@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { mongodbAdapter } from '@better-auth/mongo-adapter';
 import { jwt } from 'better-auth/plugins';
 import { MongoClient } from 'mongodb';
+import { z } from 'zod';
 
 const mongoUri = process.env.MONGODB_URI;
 
@@ -36,12 +37,16 @@ export const auth = betterAuth({
 
     additionalFields: {
       role: {
-        type: ['student', 'tutor'],
+        type: 'string',
         required: true,
         input: true,
+        validator: {
+          input: z.enum(['student', 'tutor']),
+        },
       },
+
       plan: {
-        type: ['free', 'pro'],
+        type: 'string',
         required: false,
         defaultValue: 'free',
         input: false,

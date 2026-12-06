@@ -47,9 +47,7 @@ export default function StudentDashboardPage() {
 
   const [loading, setLoading] = useState(false);
 
-  const currentUser = session?.user as
-    | (typeof session.user & { plan?: string })
-    | undefined;
+  const currentUser = session?.user as { plan?: string } | undefined;
 
   const currentPlan =
     currentUser?.plan?.toLowerCase() === 'pro' ? 'Pro' : 'Free';
