@@ -318,17 +318,6 @@ export default function ManageTuitionsPage() {
                                 <MapPin size={13} />
                                 {tuition.location || 'Location not specified'}
                               </span>
-                            ) : mode === 'both' ? (
-                              <>
-                                <span className="inline-flex items-center gap-1">
-                                  <Monitor size={13} />
-                                  Online
-                                </span>
-                                <span className="inline-flex items-center gap-1">
-                                  <MapPin size={13} />
-                                  {tuition.location || 'Location not specified'}
-                                </span>
-                              </>
                             ) : (
                               <span>Mode not specified</span>
                             )}

@@ -25,7 +25,7 @@ export default function PostTuitionPage() {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const requiresLocation = mode === 'Offline' || mode === 'Both';
+  const requiresLocation = mode === 'Offline';
 
   // Select image and upload to ImgBB
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -118,7 +118,7 @@ export default function PostTuitionPage() {
     }
 
     if (requiresLocation && !location.trim()) {
-      toast.error('Please enter a location for Offline or Both tuition.');
+      toast.error('Please enter a location for Offline tuition.');
       return;
     }
 
@@ -294,11 +294,10 @@ export default function PostTuitionPage() {
                 <option value="">Select Mode</option>
                 <option value="Online">Online</option>
                 <option value="Offline">Offline</option>
-                <option value="Both">Both</option>
               </select>
             </div>
 
-            {/* Location: Only Offline and Both */}
+            {/* Location: Only Offline */}
             {requiresLocation && (
               <div>
                 <label className="mb-2 block text-sm font-semibold text-gray-700">

@@ -1,5 +1,11 @@
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { Check, Crown, GraduationCap, Users } from 'lucide-react';
+import { authClient } from '@/lib/auth-client';
 
 const plans = [
   {
@@ -29,8 +35,8 @@ const plans = [
       'Priority support',
     ],
     button: 'Choose Student Pro',
-    href: '/sign-up',
     highlighted: true,
+    role: 'student',
   },
   {
     name: 'Tutor Pro',
@@ -44,12 +50,74 @@ const plans = [
       'Grow your student network',
     ],
     button: 'Choose Tutor Pro',
-    href: '/sign-up',
     highlighted: false,
+    role: 'tutor',
   },
 ];
 
 export default function PricingPage() {
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+
+  const [loadingPlan, setLoadingPlan] = useState('');
+
+  const handleCheckout = async (planRole: string) => {
+    if (!session?.user) {
+      toast.info('Please sign in to continue.');
+      router.push('/sign-in');
+      return;
+    }
+
+    const user = session.user as typeof session.user & {
+      role?: string;
+    };
+
+    if (user.role !== planRole) {
+      toast.error(
+        `This plan is only available for ${planRole === 'student' ? 'students' : 'tutors'}.`,
+      );
+      return;
+    }
+
+    try {
+      setLoadingPlan(planRole);
+      const tokenResponse = await authClient.token();
+      const token = tokenResponse.data?.token;
+
+      if (!token) {
+        throw new Error(
+          'Authentication token not found. Please sign in again.',
+        );
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/payments/create-checkout-session`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.url) {
+        throw new Error(data.message || 'Unable to start checkout.');
+      }
+
+      window.location.assign(data.url);
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.',
+      );
+      setLoadingPlan('');
+    }
+  };
+
   return (
     <main className="min-h-screen bg-[#F5F8FC] px-4 py-16">
       <div className="mx-auto max-w-7xl">
@@ -104,6 +172,7 @@ export default function PricingPage() {
                   <span className="text-4xl font-extrabold text-slate-900">
                     {plan.price}
                   </span>
+
                   {plan.price !== '$0' && (
                     <span className="ml-2 text-sm text-slate-500">/ month</span>
                   )}
@@ -124,16 +193,29 @@ export default function PricingPage() {
                   ))}
                 </div>
 
-                <Link
-                  href={plan.href}
-                  className={`mt-auto block rounded-xl px-5 py-3 text-center text-sm font-semibold transition ${
-                    plan.highlighted
-                      ? 'bg-amber-500 text-white hover:bg-amber-600'
-                      : 'bg-blue-700 text-white hover:bg-blue-800'
-                  }`}
-                >
-                  {plan.button}
-                </Link>
+                {plan.role ? (
+                  <button
+                    type="button"
+                    onClick={() => handleCheckout(plan.role!)}
+                    disabled={loadingPlan !== ''}
+                    className={`mt-auto block w-full rounded-xl px-5 py-3 text-center text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                      plan.highlighted
+                        ? 'bg-amber-500 text-white hover:bg-amber-600'
+                        : 'bg-blue-700 text-white hover:bg-blue-800'
+                    }`}
+                  >
+                    {loadingPlan === plan.role
+                      ? 'Redirecting to Stripe...'
+                      : plan.button}
+                  </button>
+                ) : (
+                  <Link
+                    href={plan.href!}
+                    className="mt-auto block rounded-xl bg-blue-700 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-800"
+                  >
+                    {plan.button}
+                  </Link>
+                )}
               </div>
             );
           })}
