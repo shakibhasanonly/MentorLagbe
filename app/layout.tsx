@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   title: 'MentorLagbe | Find Your Ideal Tutor',
   description:
     'MentorLagbe connects students with qualified tutors across Bangladesh.',
+  icons: {
+    icon: '/mentorlagbe-logo.png',
+    shortcut: '/mentorlagbe-logo.png',
+    apple: '/mentorlagbe-logo.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

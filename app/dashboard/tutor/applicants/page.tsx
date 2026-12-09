@@ -4,6 +4,17 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { authClient } from '@/lib/auth-client';
+import {
+  Users,
+  Clock3,
+  CheckCircle2,
+  XCircle,
+  Mail,
+  Phone,
+  GraduationCap,
+  CalendarDays,
+  BookOpen,
+} from 'lucide-react';
 
 type Application = {
   _id: string;
@@ -29,6 +40,7 @@ export default function TutorApplicantsPage() {
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
+  // Fetch applicants
   useEffect(() => {
     if (sessionLoading || !session || session.user.role !== 'tutor') {
       return;
@@ -83,6 +95,7 @@ export default function TutorApplicantsPage() {
     };
   }, [session, sessionLoading, apiUrl]);
 
+  // Update application status
   const updateStatus = async (
     applicationId: string,
     status: 'accepted' | 'rejected',
@@ -138,26 +151,28 @@ export default function TutorApplicantsPage() {
     }
   };
 
+  // Loading state
   if (sessionLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <p className="text-base font-medium text-[#173B57]">
+      <div className="flex min-h-[45vh] items-center justify-center">
+        <p className="text-sm font-medium text-slate-500">
           Loading applicants...
         </p>
       </div>
     );
   }
 
+  // Authentication check
   if (!session) {
     return (
-      <div className="mx-auto my-8 max-w-xl rounded-2xl border border-[#E2EAF1] bg-white p-8 text-center shadow-sm sm:p-12">
-        <h1 className="text-2xl font-bold text-[#173B57]">Sign In Required</h1>
-        <p className="mt-4 leading-7 text-gray-600">
+      <div className="mx-auto my-8 max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center">
+        <h2 className="text-xl font-bold text-slate-900">Sign In Required</h2>
+        <p className="mt-2 text-sm text-slate-500">
           Please sign in to view your applicants.
         </p>
         <Link
           href="/sign-in"
-          className="mt-7 inline-flex rounded-xl bg-[#173B57] px-7 py-3 font-semibold text-white transition hover:bg-[#285879]"
+          className="mt-5 inline-flex rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
         >
           Sign In
         </Link>
@@ -165,27 +180,30 @@ export default function TutorApplicantsPage() {
     );
   }
 
+  // Tutor role check
   if (session.user.role !== 'tutor') {
     return (
-      <div className="mx-auto my-8 max-w-xl rounded-2xl border border-[#E2EAF1] bg-white p-8 text-center shadow-sm sm:p-12">
-        <h1 className="text-2xl font-bold text-[#173B57]">Access Restricted</h1>
-        <p className="mt-4 leading-7 text-gray-600">
+      <div className="mx-auto my-8 max-w-md rounded-xl border border-slate-200 bg-white p-6 text-center">
+        <h2 className="text-xl font-bold text-slate-900">Access Restricted</h2>
+        <p className="mt-2 text-sm text-slate-500">
           This page is available to tutors only.
         </p>
       </div>
     );
   }
 
+  // Data loading
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center p-6">
-        <p className="text-base font-medium text-[#173B57]">
+      <div className="flex min-h-[45vh] items-center justify-center">
+        <p className="text-sm font-medium text-slate-500">
           Loading applicants...
         </p>
       </div>
     );
   }
 
+  // Statistics
   const pendingCount = applications.filter(
     item => item.status === 'pending',
   ).length;
@@ -198,220 +216,403 @@ export default function TutorApplicantsPage() {
     item => item.status === 'rejected',
   ).length;
 
+  const stats = [
+    {
+      label: 'Total Applicants',
+      value: applications.length,
+      icon: Users,
+      color: 'bg-indigo-50 text-indigo-600',
+    },
+    {
+      label: 'Pending',
+      value: pendingCount,
+      icon: Clock3,
+      color: 'bg-amber-50 text-amber-600',
+    },
+    {
+      label: 'Accepted',
+      value: acceptedCount,
+      icon: CheckCircle2,
+      color: 'bg-emerald-50 text-emerald-600',
+    },
+    {
+      label: 'Rejected',
+      value: rejectedCount,
+      icon: XCircle,
+      color: 'bg-rose-50 text-rose-600',
+    },
+  ];
+
+  // Status badge
+  const statusStyle = (status: Application['status']) => {
+    if (status === 'pending') {
+      return 'border-amber-200 bg-amber-50 text-amber-700';
+    }
+
+    if (status === 'accepted') {
+      return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+    }
+
+    return 'border-rose-200 bg-rose-50 text-rose-700';
+  };
+
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#173B57] to-[#285879] px-6 py-9 text-white shadow-md sm:px-9 sm:py-11 lg:px-12">
-        <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-amber-300 sm:text-sm">
-          Tutor Dashboard
-        </p>
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
-          Manage Applicants
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-blue-100 sm:text-base">
-          View students who applied to your tuition posts, review their
-          information, and manage their applications from one place.
-        </p>
-      </section>
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-3 py-5 sm:px-5 sm:py-6 lg:px-8">
+      {/* Page Header */}
+      <section className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-6 text-white shadow-sm sm:px-7">
+        <p className="text-sm font-medium text-indigo-100">Tutor Dashboard</p>
 
-      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-[#E2EAF1] bg-white p-6 shadow-sm sm:p-7">
-          <p className="text-sm font-medium text-gray-500">Total Applicants</p>
-          <p className="mt-4 text-4xl font-bold text-[#173B57]">
-            {applications.length}
-          </p>
-          <p className="mt-3 text-xs text-gray-400">
-            All applications received
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-amber-100 bg-white p-6 shadow-sm sm:p-7">
-          <p className="text-sm font-medium text-gray-500">Pending</p>
-          <p className="mt-4 text-4xl font-bold text-amber-600">
-            {pendingCount}
-          </p>
-          <p className="mt-3 text-xs text-gray-400">Waiting for your review</p>
-        </div>
-
-        <div className="rounded-2xl border border-green-100 bg-white p-6 shadow-sm sm:p-7">
-          <p className="text-sm font-medium text-gray-500">Accepted</p>
-          <p className="mt-4 text-4xl font-bold text-green-600">
-            {acceptedCount}
-          </p>
-          <p className="mt-3 text-xs text-gray-400">Successfully accepted</p>
-        </div>
-
-        <div className="rounded-2xl border border-red-100 bg-white p-6 shadow-sm sm:p-7">
-          <p className="text-sm font-medium text-gray-500">Rejected</p>
-          <p className="mt-4 text-4xl font-bold text-red-600">
-            {rejectedCount}
-          </p>
-          <p className="mt-3 text-xs text-gray-400">Applications declined</p>
-        </div>
-      </section>
-
-      <section className="space-y-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-2xl font-bold text-[#173B57]">
-              All Applications
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-gray-500">
-              Review applicant details and update their application status.
+            <h1 className="text-2xl font-bold sm:text-3xl">
+              Manage Applicants
+            </h1>
+            <p className="mt-2 text-sm text-indigo-100">
+              Review and manage your student applications.
             </p>
           </div>
-          <span className="text-sm font-medium text-gray-500">
-            {applications.length} application(s)
+
+          <span className="w-fit rounded-lg bg-white/15 px-3 py-2 text-sm font-semibold">
+            {applications.length} Applications
+          </span>
+        </div>
+      </section>
+
+      {/* Statistics */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {stats.map(stat => {
+          const Icon = stat.icon;
+
+          return (
+            <div
+              key={stat.label}
+              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+            >
+              <div className={`rounded-lg p-2.5 ${stat.color}`}>
+                <Icon size={21} />
+              </div>
+
+              <div>
+                <p className="text-2xl font-bold text-slate-900">
+                  {stat.value}
+                </p>
+                <p className="text-xs text-slate-500 sm:text-sm">
+                  {stat.label}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* Student Applications */}
+      <section className="space-y-4">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">
+              Student Applications
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Review student details and manage applications.
+            </p>
+          </div>
+
+          <span className="text-sm font-medium text-slate-500">
+            {applications.length} applicants found
           </span>
         </div>
 
         {applications.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#C9D7E2] bg-white px-6 py-16 text-center shadow-sm sm:py-20">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EDF3F8] text-4xl">
-              👨‍🎓
-            </div>
-            <h3 className="mt-7 text-xl font-bold text-[#173B57]">
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+            <Users size={38} className="mx-auto text-indigo-500" />
+
+            <h3 className="mt-3 text-lg font-bold text-slate-900">
               No Applicants Yet
             </h3>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-600">
-              When students apply to your approved tuition posts, their
-              applications will appear here.
+
+            <p className="mt-2 text-sm text-slate-500">
+              Student applications will appear here.
             </p>
+
             <Link
               href="/dashboard/tutor/my-tuitions"
-              className="mt-7 inline-flex rounded-xl bg-[#173B57] px-7 py-3 font-semibold text-white transition hover:bg-[#285879]"
+              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
             >
+              <BookOpen size={17} />
               View My Tuitions
             </Link>
           </div>
         ) : (
-          <div className="space-y-7">
-            {applications.map(application => (
-              <article
-                key={application._id}
-                className="overflow-hidden rounded-2xl border border-[#E2EAF1] bg-white shadow-sm transition duration-200 hover:shadow-md"
-              >
-                <div className="flex flex-col gap-5 border-b border-gray-100 bg-[#FAFCFE] px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-                  <div className="min-w-0 space-y-3">
-                    <span className="inline-block rounded-md bg-[#FFF4E8] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#C47B32]">
-                      {application.subject}
+          <>
+            {/* Desktop Table */}
+            <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50">
+                    <tr className="border-b border-slate-200">
+                      <th className="px-4 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Student
+                      </th>
+                      <th className="px-4 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Contact
+                      </th>
+                      <th className="px-4 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Tuition
+                      </th>
+                      <th className="px-4 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Schedule & Note
+                      </th>
+                      <th className="px-4 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Status
+                      </th>
+                      <th className="px-4 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100">
+                    {applications.map(application => (
+                      <tr
+                        key={application._id}
+                        className="transition hover:bg-indigo-50/30"
+                      >
+                        <td className="px-4 py-5 align-top">
+                          <p className="font-semibold text-slate-900">
+                            {application.studentName}
+                          </p>
+                          <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+                            <CalendarDays size={14} />
+                            {new Date(application.appliedAt).toLocaleDateString(
+                              'en-GB',
+                            )}
+                          </p>
+                        </td>
+
+                        <td className="px-4 py-5 align-top">
+                          <p className="flex items-center gap-2 break-all text-sm text-slate-600">
+                            <Mail
+                              size={15}
+                              className="shrink-0 text-indigo-500"
+                            />
+                            {application.studentEmail}
+                          </p>
+                          <p className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+                            <Phone
+                              size={15}
+                              className="shrink-0 text-indigo-500"
+                            />
+                            {application.studentPhone || 'Not provided'}
+                          </p>
+                        </td>
+
+                        <td className="px-4 py-5 align-top">
+                          <p className="font-semibold text-slate-800">
+                            {application.tuitionTitle}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-500">
+                            {application.subject}
+                          </p>
+                          <p className="mt-2 text-sm font-bold text-indigo-600">
+                            ৳{application.monthlyFee}/month
+                          </p>
+                        </td>
+
+                        <td className="max-w-[220px] px-4 py-5 align-top">
+                          <p className="flex items-start gap-2 text-sm text-slate-600">
+                            <GraduationCap
+                              size={16}
+                              className="mt-0.5 shrink-0 text-indigo-500"
+                            />
+                            {application.preferredSchedule || 'Not specified'}
+                          </p>
+
+                          {application.studentNote && (
+                            <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-500">
+                              <span className="font-semibold text-slate-700">
+                                Note:{' '}
+                              </span>
+                              {application.studentNote}
+                            </p>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-5 align-top">
+                          <span
+                            className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold capitalize ${statusStyle(application.status)}`}
+                          >
+                            {application.status}
+                          </span>
+                        </td>
+
+                        <td className="px-4 py-5 align-top">
+                          {application.status === 'pending' ? (
+                            <div className="flex flex-col gap-2">
+                              <button
+                                type="button"
+                                disabled={updatingId === application._id}
+                                onClick={() =>
+                                  updateStatus(application._id, 'accepted')
+                                }
+                                className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {updatingId === application._id
+                                  ? 'Updating...'
+                                  : 'Accept'}
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={updatingId === application._id}
+                                onClick={() =>
+                                  updateStatus(application._id, 'rejected')
+                                }
+                                className="rounded-lg border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-xs font-medium text-slate-500">
+                              Responded
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="border-t border-slate-100 bg-slate-50 px-5 py-3">
+                <p className="text-xs text-slate-500">
+                  Showing {applications.length} student application(s).
+                </p>
+              </div>
+            </div>
+
+            {/* Mobile Cards */}
+            <div className="flex flex-col gap-4 md:hidden">
+              {applications.map(application => (
+                <article
+                  key={application._id}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                >
+                  {/* Name and Status */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-base font-bold text-slate-900">
+                        {application.studentName}
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-500">
+                        {application.subject}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${statusStyle(application.status)}`}
+                    >
+                      {application.status}
                     </span>
-                    <h3 className="break-words text-xl font-bold leading-snug text-[#173B57] sm:text-2xl">
+                  </div>
+
+                  {/* Tuition */}
+                  <div className="mt-4 rounded-lg bg-indigo-50/70 p-3">
+                    <p className="text-xs font-medium text-indigo-500">
+                      Applied for
+                    </p>
+                    <p className="mt-1 break-words text-sm font-semibold text-slate-800">
                       {application.tuitionTitle}
-                    </h3>
-                    <p className="text-sm text-gray-600">
-                      Monthly Fee:{' '}
-                      <span className="font-bold text-[#173B57]">
-                        ৳{application.monthlyFee}
-                      </span>
                     </p>
-                  </div>
-                  <span
-                    className={`inline-flex w-fit shrink-0 rounded-full px-5 py-2.5 text-xs font-bold capitalize ${
-                      application.status === 'accepted'
-                        ? 'bg-green-100 text-green-700'
-                        : application.status === 'rejected'
-                          ? 'bg-red-100 text-red-700'
-                          : 'bg-amber-100 text-amber-700'
-                    }`}
-                  >
-                    {application.status}
-                  </span>
-                </div>
-
-                <div className="space-y-7 px-6 py-7 sm:px-8 sm:py-9">
-                  <div>
-                    <h4 className="mb-5 text-base font-bold text-[#173B57]">
-                      Student Information
-                    </h4>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5">
-                      {[
-                        ['Student Name', application.studentName],
-                        ['Email Address', application.studentEmail],
-                        [
-                          'Phone Number',
-                          application.studentPhone || 'Not provided',
-                        ],
-                        [
-                          'Preferred Schedule',
-                          application.preferredSchedule || 'Not specified',
-                        ],
-                      ].map(([label, value]) => (
-                        <div
-                          key={label}
-                          className="rounded-xl border border-[#E8EEF3] bg-[#F8FAFC] p-5"
-                        >
-                          <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                            {label}
-                          </p>
-                          <p className="mt-3 break-words text-base font-semibold leading-6 text-[#173B57]">
-                            {value}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-[#E2EAF1] bg-white p-5 sm:p-6">
-                    <h4 className="text-sm font-bold uppercase tracking-wider text-gray-500">
-                      Student Learning Note
-                    </h4>
-                    <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-700">
-                      {application.studentNote ||
-                        'No additional note provided.'}
+                    <p className="mt-2 text-sm font-bold text-indigo-600">
+                      ৳{application.monthlyFee}/month
                     </p>
                   </div>
 
-                  <div className="flex flex-col gap-5 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                        Application Date
+                  {/* Contact */}
+                  <div className="mt-4 space-y-3">
+                    <p className="flex items-start gap-2 break-all text-sm text-slate-600">
+                      <Mail
+                        size={16}
+                        className="mt-0.5 shrink-0 text-indigo-500"
+                      />
+                      {application.studentEmail}
+                    </p>
+
+                    <p className="flex items-center gap-2 text-sm text-slate-600">
+                      <Phone size={16} className="shrink-0 text-indigo-500" />
+                      {application.studentPhone || 'Not provided'}
+                    </p>
+
+                    <p className="flex items-start gap-2 text-sm text-slate-600">
+                      <GraduationCap
+                        size={17}
+                        className="mt-0.5 shrink-0 text-indigo-500"
+                      />
+                      {application.preferredSchedule || 'Not specified'}
+                    </p>
+                  </div>
+
+                  {/* Student Note */}
+                  {application.studentNote && (
+                    <div className="mt-4 rounded-lg bg-slate-50 p-3">
+                      <p className="text-xs font-semibold text-slate-700">
+                        Student Note
                       </p>
-                      <p className="mt-2 text-sm font-medium text-gray-600">
-                        {new Date(application.appliedAt).toLocaleDateString(
-                          'en-GB',
-                        )}
+                      <p className="mt-1 break-words text-sm leading-6 text-slate-600">
+                        {application.studentNote}
                       </p>
                     </div>
+                  )}
+
+                  {/* Date and Actions */}
+                  <div className="mt-4 border-t border-slate-100 pt-3">
+                    <p className="flex items-center gap-1.5 text-xs text-slate-500">
+                      <CalendarDays size={14} />
+                      Applied on{' '}
+                      {new Date(application.appliedAt).toLocaleDateString(
+                        'en-GB',
+                      )}
+                    </p>
 
                     {application.status === 'pending' ? (
-                      <div className="flex flex-col gap-3 sm:flex-row">
+                      <div className="mt-4 grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           disabled={updatingId === application._id}
                           onClick={() =>
                             updateStatus(application._id, 'accepted')
                           }
-                          className="min-w-40 rounded-xl bg-green-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {updatingId === application._id
                             ? 'Updating...'
-                            : 'Accept Application'}
+                            : 'Accept'}
                         </button>
+
                         <button
                           type="button"
                           disabled={updatingId === application._id}
                           onClick={() =>
                             updateStatus(application._id, 'rejected')
                           }
-                          className="min-w-32 rounded-xl border border-red-200 bg-white px-6 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="rounded-lg border border-rose-200 bg-white px-3 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {updatingId === application._id
-                            ? 'Updating...'
-                            : 'Reject'}
+                          Reject
                         </button>
                       </div>
                     ) : (
-                      <p className="rounded-lg bg-gray-50 px-5 py-3 text-sm font-semibold capitalize text-gray-600">
+                      <p className="mt-3 text-center text-sm font-medium capitalize text-slate-500">
                         Application {application.status}
                       </p>
                     )}
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          </>
         )}
       </section>
-    </div>
+    </main>
   );
 }

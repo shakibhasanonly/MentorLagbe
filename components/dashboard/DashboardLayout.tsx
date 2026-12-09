@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { authClient } from '@/lib/auth-client';
 
 type UserRole = 'student' | 'tutor' | 'admin';
+type UserPlan = 'free' | 'pro';
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -21,6 +22,8 @@ export default function DashboardLayout({
   description,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [userPlan, setUserPlan] = useState<UserPlan>('free');
+
   const { data: session } = authClient.useSession();
 
   const currentUser = session?.user as
@@ -28,8 +31,59 @@ export default function DashboardLayout({
         name?: string;
         image?: string | null;
         role?: string;
+        plan?: UserPlan;
       }
     | undefined;
+
+  useEffect(() => {
+    if (!session?.user) return;
+
+    let isMounted = true;
+
+    const fetchUserPlan = async () => {
+      try {
+        const { data, error } = await authClient.token();
+
+        if (error) {
+          console.error('Failed to get JWT token:', error);
+          return;
+        }
+
+        const token = data?.token;
+
+        if (!token) {
+          console.error('JWT token not found');
+          return;
+        }
+
+        const API_URL =
+          process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+
+        const response = await fetch(`${API_URL}/users/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: 'no-store',
+        });
+
+        const result = await response.json();
+
+        if (isMounted && response.ok && result.success) {
+          setUserPlan(result.user?.plan === 'pro' ? 'pro' : 'free');
+        } else if (!response.ok) {
+          console.error('Failed to fetch user:', result);
+        }
+      } catch (error) {
+        console.error('Failed to fetch user plan:', error);
+      }
+    };
+
+    fetchUserPlan();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [session?.user]);
 
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
@@ -40,6 +94,7 @@ export default function DashboardLayout({
         userName={currentUser?.name}
         userImage={currentUser?.image}
         userRole={currentUser?.role || role}
+        userPlan={userPlan}
       />
 
       <div className="min-w-0 flex-1">

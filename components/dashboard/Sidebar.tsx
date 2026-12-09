@@ -13,9 +13,11 @@ import {
   X,
   ShieldCheck,
   GraduationCap,
+  Crown,
 } from 'lucide-react';
 
 type UserRole = 'student' | 'tutor' | 'admin';
+type UserPlan = 'free' | 'pro';
 
 type SidebarProps = {
   role: UserRole;
@@ -24,6 +26,7 @@ type SidebarProps = {
   userName?: string;
   userImage?: string | null;
   userRole?: string;
+  userPlan?: UserPlan;
 };
 
 const menuItems = {
@@ -80,12 +83,18 @@ export default function Sidebar({
   userName,
   userImage,
   userRole,
+  userPlan = 'free',
 }: SidebarProps) {
   const pathname = usePathname();
   const items = menuItems[role] || menuItems.student;
 
   const displayName = userName || 'User';
-  const displayRole = userRole || role;
+  const displayRole = (userRole || role).toLowerCase();
+  const isAdmin = displayRole === 'admin';
+  const isTutor = displayRole === 'tutor';
+  const isPro = userPlan === 'pro';
+
+  const roleLabel = isAdmin ? 'Admin' : isTutor ? 'Tutor' : 'Student';
 
   const initials = displayName
     .split(' ')
@@ -95,12 +104,7 @@ export default function Sidebar({
     .join('')
     .toUpperCase();
 
-  const RoleIcon =
-    displayRole === 'admin'
-      ? ShieldCheck
-      : displayRole === 'tutor'
-        ? GraduationCap
-        : BookOpen;
+  const RoleIcon = isAdmin ? ShieldCheck : isTutor ? GraduationCap : BookOpen;
 
   return (
     <>
@@ -122,26 +126,69 @@ export default function Sidebar({
         {/* User Profile */}
         <div className="relative flex min-h-[80px] items-center border-b border-slate-100 px-5 py-3">
           <div className="flex items-center gap-3">
-            {userImage ? (
-              <img
-                src={userImage}
-                alt={`${displayName}'s profile`}
-                className="h-12 w-12 shrink-0 rounded-full border border-slate-200 object-cover"
-              />
-            ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
-                {initials || <UserRound size={22} />}
+            {/* Profile Picture with Admin / Pro Badge */}
+            <div className="relative h-12 w-12 shrink-0">
+              {userImage ? (
+                <img
+                  src={userImage}
+                  alt={`${displayName}'s profile`}
+                  className="h-12 w-12 rounded-full border border-slate-200 object-cover"
+                />
+              ) : (
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">
+                  {initials || <UserRound size={22} />}
+                </div>
+              )}
+
+              {isAdmin ? (
+                <span
+                  title="Admin"
+                  className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-amber-400 text-amber-950 shadow-sm"
+                >
+                  <ShieldCheck size={13} strokeWidth={2.8} />
+                </span>
+              ) : isPro ? (
+                <span
+                  title="Pro Member"
+                  className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-amber-400 text-amber-950 shadow-sm"
+                >
+                  <Crown size={13} fill="currentColor" />
+                </span>
+              ) : null}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              {/* Name with Admin / Pro Badge */}
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-bold text-slate-900">
+                  {displayName}
+                </p>
+
+                {isAdmin ? (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-amber-800">
+                    <ShieldCheck size={10} />
+                    ADMIN
+                  </span>
+                ) : isPro ? (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide text-amber-700">
+                    <Crown size={10} fill="currentColor" />
+                    PRO
+                  </span>
+                ) : null}
               </div>
-            )}
 
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900">
-                {displayName}
-              </p>
-
-              <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold capitalize text-indigo-700">
+              {/* User Role */}
+              <span
+                className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  isAdmin
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : isTutor
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-blue-50 text-blue-700'
+                }`}
+              >
                 <RoleIcon size={13} />
-                {displayRole}
+                {roleLabel}
               </span>
             </div>
           </div>
