@@ -29,19 +29,17 @@ const subjects = [
   'Chemistry',
   'Biology',
   'English',
-  'Science',
-  'Higher Mathematics',
-  'Accounting',
+  'Programming',
+  'IELTS',
 ];
 
 const classLevels = [
-  'Class 5',
-  'Class 7',
-  'Class 8',
-  'Class 9',
-  'Class 10',
+  'Class 1-5',
+  'Class 6-8',
+  'Class 9-10',
   'HSC',
-  'IELTS',
+  'University',
+  'Admission',
 ];
 
 async function getTuitions(params: URLSearchParams): Promise<Tuition[]> {
