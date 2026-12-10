@@ -23,6 +23,7 @@ type SidebarProps = {
   role: UserRole;
   isOpen: boolean;
   onClose: () => void;
+  isCollapsed: boolean;
   userName?: string;
   userImage?: string | null;
   userRole?: string;
@@ -80,6 +81,7 @@ export default function Sidebar({
   role,
   isOpen,
   onClose,
+  isCollapsed,
   userName,
   userImage,
   userRole,
@@ -119,14 +121,21 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-all duration-300 lg:sticky lg:top-0 lg:z-30 lg:h-screen lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } ${isCollapsed ? 'lg:w-20' : 'lg:w-72'}`}
       >
         {/* User Profile */}
-        <div className="relative flex min-h-[80px] items-center border-b border-slate-100 px-5 py-3">
-          <div className="flex items-center gap-3">
-            {/* Profile Picture with Admin / Pro Badge */}
+        <div
+          className={`relative flex min-h-[80px] items-center border-b border-slate-100 px-5 py-3 ${
+            isCollapsed ? 'lg:justify-center lg:px-2' : ''
+          }`}
+        >
+          <div
+            className={`flex items-center gap-3 ${
+              isCollapsed ? 'lg:justify-center' : ''
+            }`}
+          >
             <div className="relative h-12 w-12 shrink-0">
               {userImage ? (
                 <img
@@ -157,8 +166,7 @@ export default function Sidebar({
               ) : null}
             </div>
 
-            <div className="min-w-0 flex-1">
-              {/* Name with Admin / Pro Badge */}
+            <div className={`min-w-0 flex-1 ${isCollapsed ? 'lg:hidden' : ''}`}>
               <div className="flex items-center gap-1.5">
                 <p className="truncate text-sm font-bold text-slate-900">
                   {displayName}
@@ -177,7 +185,6 @@ export default function Sidebar({
                 ) : null}
               </div>
 
-              {/* User Role */}
               <span
                 className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
                   isAdmin
@@ -193,7 +200,6 @@ export default function Sidebar({
             </div>
           </div>
 
-          {/* Mobile Close Button */}
           <button
             type="button"
             onClick={onClose}
@@ -205,14 +211,18 @@ export default function Sidebar({
         </div>
 
         {/* Dashboard Label */}
-        <div className="px-6 py-5">
+        <div className={`px-6 py-5 ${isCollapsed ? 'lg:hidden' : ''}`}>
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
             {role} Dashboard
           </p>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-4 pb-6">
+        <nav
+          className={`flex-1 space-y-1 overflow-y-auto pb-6 ${
+            isCollapsed ? 'px-2 lg:px-2' : 'px-4'
+          }`}
+        >
           {items.map(item => {
             const Icon = item.icon;
 
@@ -230,21 +240,30 @@ export default function Sidebar({
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
+                title={isCollapsed ? item.label : undefined}
+                className={`flex items-center rounded-xl py-3 text-sm font-medium transition ${
+                  isCollapsed ? 'justify-center px-2' : 'gap-3 px-4'
+                } ${
                   isActive
                     ? 'bg-indigo-50 text-indigo-700'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600'
                 }`}
               >
-                <Icon size={19} />
-                <span>{item.label}</span>
+                <Icon size={19} className="shrink-0" />
+                <span className={isCollapsed ? 'lg:hidden' : ''}>
+                  {item.label}
+                </span>
               </Link>
             );
           })}
         </nav>
 
         {/* Help Section */}
-        <div className="border-t border-slate-100 p-5">
+        <div
+          className={`border-t border-slate-100 p-5 ${
+            isCollapsed ? 'lg:hidden' : ''
+          }`}
+        >
           <div className="rounded-xl bg-indigo-50 p-4">
             <p className="text-sm font-semibold text-slate-800">
               Need any help?

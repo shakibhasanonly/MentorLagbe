@@ -28,12 +28,7 @@ const plans = [
     price: '$10',
     description: 'More opportunities for your learning journey.',
     icon: GraduationCap,
-    features: [
-      'Everything in Free',
-      'Access to Student Pro features',
-      'Enhanced learning experience',
-      'Priority support',
-    ],
+    features: ['Everything in Free', 'Priority booking'],
     button: 'Choose Student Pro',
     highlighted: true,
     role: 'student',
@@ -46,8 +41,7 @@ const plans = [
     features: [
       'Everything in Free',
       'Unlimited tuition posting',
-      'Access to Tutor Pro features',
-      'Grow your student network',
+      'Verified badge',
     ],
     button: 'Choose Tutor Pro',
     highlighted: false,
@@ -81,6 +75,7 @@ export default function PricingPage() {
 
     try {
       setLoadingPlan(planRole);
+
       const tokenResponse = await authClient.token();
       const token = tokenResponse.data?.token;
 
@@ -114,6 +109,7 @@ export default function PricingPage() {
           ? err.message
           : 'Something went wrong. Please try again.',
       );
+
       setLoadingPlan('');
     }
   };

@@ -21,6 +21,7 @@ interface Application {
   tuitionTitle: string;
   subject: string;
   monthlyFee: number;
+  tutorName?: string;
   tutorEmail: string;
   studentName: string;
   studentEmail: string;
@@ -47,33 +48,6 @@ export default function MyApplicationsPage() {
 
     return tokenResponse.data.token;
   }, []);
-
-  const fetchApplications = useCallback(async () => {
-    try {
-      const token = await getToken();
-
-      const response = await fetch(`${API_URL}/student/applications`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        cache: 'no-store',
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Failed to load applications.');
-      }
-
-      setApplications(result.data || []);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to load applications.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [getToken]);
 
   useEffect(() => {
     if (isPending || !session?.user) return;
@@ -260,6 +234,16 @@ export default function MyApplicationsPage() {
                 <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 lg:grid-cols-3">
                   <div className="flex items-start gap-3">
                     <UserRound className="mt-0.5 text-indigo-500" size={19} />
+                    <div>
+                      <p className="text-xs text-slate-400">Tutor Name</p>
+                      <p className="mt-1 text-sm font-medium text-slate-700">
+                        {application.tutorName || 'Tutor'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Mail className="mt-0.5 text-indigo-500" size={19} />
                     <div>
                       <p className="text-xs text-slate-400">Tutor Email</p>
                       <p className="mt-1 break-all text-sm font-medium text-slate-700">

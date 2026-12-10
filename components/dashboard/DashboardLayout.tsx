@@ -22,6 +22,7 @@ export default function DashboardLayout({
   description,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [userPlan, setUserPlan] = useState<UserPlan>('free');
 
   const { data: session } = authClient.useSession();
@@ -91,6 +92,7 @@ export default function DashboardLayout({
         role={role}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        isCollapsed={sidebarCollapsed}
         userName={currentUser?.name}
         userImage={currentUser?.image}
         userRole={currentUser?.role || role}
@@ -102,6 +104,8 @@ export default function DashboardLayout({
           title={title}
           description={description}
           onMenuClick={() => setSidebarOpen(true)}
+          onSidebarToggle={() => setSidebarCollapsed(prev => !prev)}
+          isSidebarCollapsed={sidebarCollapsed}
         />
 
         <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
