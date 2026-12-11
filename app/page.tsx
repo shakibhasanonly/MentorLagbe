@@ -26,7 +26,7 @@ const steps = [
 export default function Home() {
   return (
     <>
-      <main className="min-h-screen bg-white text-gray-900">
+      <main className="min-h-screen bg-white text-gray-900 dark:bg-slate-900 dark:text-gray-100">
         <Banner />
 
         <FeaturedTuitions />
@@ -38,12 +38,15 @@ export default function Home() {
         <PricingSection />
 
         {/* How It Works */}
-        <section id="how-it-works" className="bg-gray-50 px-6 py-20 md:px-10">
+        <section
+          id="how-it-works"
+          className="bg-gray-50 px-6 py-20 dark:bg-slate-800 md:px-10"
+        >
           <div className="mx-auto max-w-7xl">
             <div className="text-center">
               <p className="font-semibold text-indigo-600">HOW IT WORKS</p>
 
-              <h2 className="mt-3 text-3xl font-bold md:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold text-gray-900 dark:text-white md:text-4xl">
                 Start in Three Simple Steps
               </h2>
             </div>
@@ -52,15 +55,17 @@ export default function Home() {
               {steps.map(step => (
                 <div
                   key={step.number}
-                  className="rounded-2xl bg-white p-8 shadow-sm"
+                  className="rounded-2xl bg-white p-8 shadow-sm dark:bg-slate-700"
                 >
                   <span className="text-4xl font-extrabold text-indigo-200">
                     {step.number}
                   </span>
 
-                  <h3 className="mt-5 text-xl font-bold">{step.title}</h3>
+                  <h3 className="mt-5 text-xl font-bold text-gray-900 dark:text-white">
+                    {step.title}
+                  </h3>
 
-                  <p className="mt-3 leading-7 text-gray-600">
+                  <p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">
                     {step.description}
                   </p>
                 </div>

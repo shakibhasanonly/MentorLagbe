@@ -87,7 +87,7 @@ export default function DashboardLayout({
   }, [session?.user]);
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex">
+    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100 lg:flex">
       <Sidebar
         role={role}
         isOpen={sidebarOpen}

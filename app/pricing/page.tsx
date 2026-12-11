@@ -115,7 +115,7 @@ export default function PricingPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F8FC] px-4 py-16">
+    <main className="min-h-screen bg-[#F5F8FC] px-4 py-16 dark:bg-slate-900">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-700">

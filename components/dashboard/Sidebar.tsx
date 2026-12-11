@@ -264,12 +264,12 @@ export default function Sidebar({
             isCollapsed ? 'lg:hidden' : ''
           }`}
         >
-          <div className="rounded-xl bg-indigo-50 p-4">
-            <p className="text-sm font-semibold text-slate-800">
+          <div className="rounded-xl bg-indigo-50 p-4 dark:bg-slate-800">
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
               Need any help?
             </p>
 
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-300">
               Explore MentorLagbe and make your learning journey easier.
             </p>
 

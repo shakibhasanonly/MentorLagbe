@@ -18,7 +18,7 @@ export default function Topbar({
   isSidebarCollapsed,
 }: TopbarProps) {
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur transition-colors duration-300 dark:border-slate-700 dark:bg-slate-900/95">
       <div className="flex min-h-20 items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {/* Desktop Sidebar Toggle */}
@@ -29,7 +29,7 @@ export default function Topbar({
               isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
             }
             title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden shrink-0 rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 lg:inline-flex"
+            className="hidden shrink-0 rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:inline-flex"
           >
             {isSidebarCollapsed ? (
               <PanelLeftOpen size={21} />
@@ -39,11 +39,11 @@ export default function Topbar({
           </button>
 
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
+            <h1 className="truncate text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
               {title}
             </h1>
 
-            <p className="mt-1 truncate text-xs text-slate-500 sm:text-sm">
+            <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
               {description}
             </p>
           </div>
@@ -54,7 +54,7 @@ export default function Topbar({
           type="button"
           onClick={onMenuClick}
           aria-label="Open dashboard menu"
-          className="shrink-0 rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 lg:hidden"
+          className="shrink-0 rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
         >
           <Menu size={21} />
         </button>

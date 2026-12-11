@@ -1,26 +1,27 @@
 # MentorLagbe – Smart Tuition & Mentorship Platform
 
 MentorLagbe is a smart tuition and mentorship platform that connects students
-with qualified tutors. Students can browse tuition listings and apply for
-suitable opportunities, while tutors can create tuition posts and manage
-applications.
+with qualified tutors. Students can browse tuition listings, apply for suitable
+opportunities, and manage their learning activities. Tutors can create tuition
+posts, manage applications, and connect with students.
 
-## Features
+## Key Features
 
-- User authentication with Better Auth.
+- Secure user authentication with Better Auth.
 - Role-based access for Students, Tutors, and Admins.
 - Browse approved and active tuition listings.
-- Search and filter tuitions by title, subject, class level, and mode.
+- Search and filter tuitions by title, subject, class level, and learning mode.
 - View detailed tuition information.
-- Students can apply for tuition opportunities.
-- Tutors can post, update, and manage tuition listings.
+- Students can apply for suitable tuition opportunities.
+- Tutors can create, update, and manage tuition listings.
 - Tutors can accept or reject student applications.
 - User profile management with image upload.
 - Admin dashboard with platform statistics.
 - Admin can manage users, tuition posts, and transactions.
 - Free and Pro subscription plans.
+- Stripe Checkout integration for Pro subscriptions.
 - Responsive design for mobile, tablet, and desktop.
-- Loading skeleton, custom 404 page, and error page.
+- Loading skeletons, custom 404 page, and error handling.
 - Toast notifications for user feedback.
 
 ## Technologies Used
@@ -34,6 +35,8 @@ applications.
 - Better Auth
 - Sonner
 - Lucide React
+- React Icons
+- Zod
 
 ### Backend
 
@@ -41,13 +44,41 @@ applications.
 - Express.js
 - TypeScript
 - MongoDB
-- Better Auth JWT
+- Better Auth
 - JOSE
 
-### Other Services
+### Payment and Image Services
 
-- ImgBB for image hosting
-- Stripe for payment processing
+- Stripe
+- ImgBB
+
+## NPM Packages
+
+### Dependencies
+
+- `@better-auth/mongo-adapter`
+- `@stripe/stripe-js`
+- `better-auth`
+- `lucide-react`
+- `mongodb`
+- `next`
+- `react`
+- `react-dom`
+- `react-icons`
+- `sonner`
+- `stripe`
+- `zod`
+
+### Development Dependencies
+
+- `@tailwindcss/turbopack`
+- `@types/node`
+- `@types/react`
+- `@types/react-dom`
+- `eslint`
+- `eslint-config-next`
+- `tailwindcss`
+- `typescript`
 
 ## Installation and Setup
 
@@ -77,32 +108,29 @@ applications.
    npm run dev
    ```
 
-6. Open http://localhost:3000 in your browser.
+6. Open `http://localhost:3000` in your browser.
 
 ## Environment Variables
 
-Configure the required environment variables in `.env.local`:
+Configure the required variables in the client `.env.local` file:
 
 - `API_URL`
 - `NEXT_PUBLIC_API_URL`
+- `MONGODB_URI`
 - `BETTER_AUTH_SECRET`
 - `BETTER_AUTH_URL`
 - `NEXT_PUBLIC_BETTER_AUTH_URL`
-- `MONGODB_URI`
 - `NEXT_PUBLIC_IMGBB_API_KEY`
 
-Never commit secret keys or credentials to GitHub.
+Never commit secret keys, database credentials, or environment files to GitHub.
 
 ## Project Links
 
-- **Live Site:** To be added after deployment.
 - **Client Repository:** https://github.com/shakibhasanonly/MentorLagbe
 - **Server Repository:** https://github.com/shakibhasanonly/MentorLagbe-server
 
-## Admin Credentials
+## Tutor Test Credentials
 
 To be added before final submission.
 
 ## License
-
-This project was developed for Programming Hero Assignment 9.
